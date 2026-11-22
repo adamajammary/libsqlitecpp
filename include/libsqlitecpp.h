@@ -201,9 +201,10 @@ DLLEXPORT size_t DLL LSC_TableGetRowCount(const LSC_Query& query);
 DLLEXPORT LSC_TableRows DLL LSC_TableGetRows(const LSC_Query& query);
 
 /**
+ * @returns the primary key ID of the inserted row
  * @throws runtime_error
  */
-DLLEXPORT void DLL LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns);
+DLLEXPORT int64_t DLL LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns);
 
 /**
  * @returns true if a row with a matching column value already exists
@@ -212,6 +213,7 @@ DLLEXPORT void DLL LSC_TableInsertRow(const std::string& table, const std::vecto
 DLLEXPORT bool DLL LSC_TableRowExists(const std::string& table, const LSC_ColumnValue& whereColumn);
 
 /**
+ * @brief Updates a row by primary key ID.
  * @throws runtime_error
  */
 DLLEXPORT void DLL LSC_TableUpdateRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns, int64_t rowId);

@@ -303,7 +303,7 @@ LSC_TableRows LSC_TableGetRows(const LSC_Query& query)
     return rows;
 }
 
-void LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns)
+int64_t LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns)
 {
     if (!LSC_SQL::IsValid(table))
         throw std::runtime_error(std::format("Invalid table name '{}'.", table));
@@ -324,7 +324,7 @@ void LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnVa
     for (size_t i = 0; i < columnCount; i++)
         query.append("?").append(i < (columnCount - 1) ? ", " : "");
 
-    query.append(");");
+    query.append(") RETURNING id;");
 
     auto statement = LSC_SQL::GetPreparedStatement(query);
 
@@ -336,10 +336,16 @@ void LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnVa
 
     auto result = LSC_SQL::Execute(statement);
 
-    if (result != SQLITE_DONE)
+    int64_t rowId = 0;
+
+    if (result == SQLITE_ROW)
+        rowId = sqlite3_column_int64(statement, 0);
+    else if (result != SQLITE_DONE)
         throw std::runtime_error("Failed to execute the statement.");
 
     LSC_SQL::Finalize(statement);
+
+    return rowId;
 }
 
 bool LSC_TableRowExists(const std::string& table, const LSC_ColumnValue& whereColumn)

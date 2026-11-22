@@ -504,8 +504,10 @@ std::vector<LSC_TableRow> rows = LSC_TableGetRows(query);
 ### LSC_TableInsertRow
 
 ```cpp
-void LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns);
+int64_t LSC_TableInsertRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns);
 ```
+
+Returns the primary key ID of the inserted row.
 
 Throws **runtime_error**
 
@@ -515,7 +517,7 @@ std::vector<LSC_ColumnValue> columns;
 columns.push_back({ .name = "my_column1", .value = "my value 1" });
 columns.push_back({ .name = "my_column2", .value = "my value 2" });
 
-LSC_TableInsertRow("my_table", columns);
+int64_t rowId = LSC_TableInsertRow("my_table", columns);
 ```
 
 ### LSC_TableRowExists
@@ -537,6 +539,8 @@ bool rowExists = LSC_TableRowExists("my_table", { .name = "my_column1", .value =
 ```cpp
 void LSC_TableUpdateRow(const std::string& table, const std::vector<LSC_ColumnValue>& columns, int64_t rowId);
 ```
+
+Updates a row by primary key ID.
 
 Throws **runtime_error**
 

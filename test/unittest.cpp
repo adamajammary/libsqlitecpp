@@ -161,7 +161,9 @@ namespace LSC_UnitTest
                     { .name = "test_column_integer", .value = "15",  .type = LSC_DATA_TYPE_INTEGER },
                 };
 
-                LSC_TableInsertRow(TestTable, row1);
+                auto rowId1 = LSC_TableInsertRow(TestTable, row1);
+
+                Assert::AreEqual(1ll, rowId1);
 
                 std::vector<LSC_ColumnValue> row2 = {
                     { .name = "test_column1", .value = "test;value1" },
@@ -170,7 +172,9 @@ namespace LSC_UnitTest
                     { .name = "test_column_integer", .value = "1",  .type = LSC_DATA_TYPE_INTEGER }
                 };
 
-                LSC_TableInsertRow(TestTable, row2);
+                auto rowId2 = LSC_TableInsertRow(TestTable, row2);
+
+                Assert::AreEqual(2ll, rowId2);
 
                 std::vector<LSC_ColumnValue> row3 = {
                     { .name = "test_column1", .value = "test;value1" },
@@ -179,7 +183,9 @@ namespace LSC_UnitTest
                     { .name = "test_column_integer", .value = "151",  .type = LSC_DATA_TYPE_INTEGER }
                 };
 
-                LSC_TableInsertRow(TestTable, row3);
+                auto rowId3 = LSC_TableInsertRow(TestTable, row3);
+
+                Assert::AreEqual(3ll, rowId3);
 
                 std::vector<LSC_ColumnValue> row4 = {
                     { .name = "test_column1", .type = LSC_DATA_TYPE_NULL },
@@ -188,7 +194,9 @@ namespace LSC_UnitTest
                     { .name = "test_column_integer", .type = LSC_DATA_TYPE_NULL }
                 };
 
-                LSC_TableInsertRow(TestTable, row4);
+                auto rowId4 = LSC_TableInsertRow(TestTable, row4);
+
+                Assert::AreEqual(4ll, rowId4);
             }
             catch (const std::exception& e)
             {
