@@ -66,7 +66,7 @@ int LSC_SQL::Execute(sqlite3_stmt* statement)
 	}
 
 	#if defined _DEBUG
-	if ((result != SQLITE_DONE) && (result != SQLITE_OK))
+	if ((result != SQLITE_ROW) && (result != SQLITE_DONE) && (result != SQLITE_OK))
 		printf("%d: %s\n", result, sqlite3_errstr(result));
 	#endif
 
@@ -255,7 +255,7 @@ int LSC_SQL::GetResultInt(sqlite3_stmt* statement)
 	}
 
 	#if defined _DEBUG
-	if ((result != SQLITE_DONE) && (result != SQLITE_OK))
+	if ((result != SQLITE_ROW) && (result != SQLITE_DONE) && (result != SQLITE_OK))
 		printf("%d: %s\n", result, sqlite3_errstr(result));
 	#endif
 
@@ -294,7 +294,7 @@ LSC_TableRow LSC_SQL::GetRow(sqlite3_stmt* statement)
 	}
 
 	#if defined _DEBUG
-	if ((result != SQLITE_DONE) && (result != SQLITE_OK))
+	if ((result != SQLITE_ROW) && (result != SQLITE_DONE) && (result != SQLITE_OK))
 		printf("%d: %s\n", result, sqlite3_errstr(result));
 	#endif
 
@@ -317,7 +317,7 @@ bool LSC_SQL::GetRowExists(sqlite3_stmt* statement)
 	}
 
 	#if defined _DEBUG
-	if ((result != SQLITE_DONE) && (result != SQLITE_OK))
+	if ((result != SQLITE_ROW) && (result != SQLITE_DONE) && (result != SQLITE_OK))
 		printf("%d: %s\n", result, sqlite3_errstr(result));
 	#endif
 
@@ -344,7 +344,7 @@ LSC_TableRows LSC_SQL::GetRows(sqlite3_stmt* statement)
 	}
 
 	#if defined _DEBUG
-	if ((result != SQLITE_DONE) && (result != SQLITE_OK))
+	if ((result != SQLITE_ROW) && (result != SQLITE_DONE) && (result != SQLITE_OK))
 		printf("%d: %s\n", result, sqlite3_errstr(result));
 	#endif
 
@@ -456,7 +456,7 @@ std::string LSC_SQL::GetValue(sqlite3_stmt* statement)
 	}
 
 	#if defined _DEBUG
-	if ((result != SQLITE_DONE) && (result != SQLITE_OK))
+	if ((result != SQLITE_ROW) && (result != SQLITE_DONE) && (result != SQLITE_OK))
 		printf("%d: %s\n", result, sqlite3_errstr(result));
 	#endif
 
