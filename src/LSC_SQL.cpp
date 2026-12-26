@@ -353,6 +353,9 @@ LSC_TableRows LSC_SQL::GetRows(sqlite3_stmt* statement)
 
 std::string LSC_SQL::getSearchValue(const LSC_SearchCondition& searchCondition)
 {
+	if (searchCondition.search.empty())
+		return "";
+
 	auto tokens = std::regex_replace(searchCondition.search, std::regex("(\\S+)"), "$&*");
 
 	if (searchCondition.columns.empty())
