@@ -433,7 +433,9 @@ std::string LSC_SQL::GetSelect(const LSC_Query& query, bool noLimit)
 			if (!LSC_SQL::IsValid(query.orderByColumns[i].name))
 				throw std::runtime_error(std::format("Invalid ORDER BY column name '{}'.", query.orderByColumns[i].name));
 
-			orderBy.append(std::format("{} {}", query.orderByColumns[i].name, (query.orderByColumns[i].isDescending ? "DESC" : "ASC")));
+			auto direction = (query.orderByColumns[i].isDescending ? "DESC" : "ASC");
+
+			orderBy.append(std::format("{} COLLATE NOCASE {}", query.orderByColumns[i].name, direction));
 
 			if (i < (query.orderByColumns.size() - 1))
 				orderBy.append(", ");

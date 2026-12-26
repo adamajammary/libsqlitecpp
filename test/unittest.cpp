@@ -155,8 +155,8 @@ namespace LSC_UnitTest
                 CreateTable();
 
                 std::vector<LSC_ColumnValue> row1 = {
-                    { .name = "test_column1", .value = "test;value1" },
-                    { .name = "test_column2", .value = "test;value2" },
+                    { .name = "test_column1", .value = "Test;Value1" },
+                    { .name = "test_column2", .value = "Test;Value2" },
                     { .name = "test_column_float",   .value = "15.1",.type = LSC_DATA_TYPE_FLOAT },
                     { .name = "test_column_integer", .value = "15",  .type = LSC_DATA_TYPE_INTEGER },
                 };
@@ -166,8 +166,8 @@ namespace LSC_UnitTest
                 Assert::AreEqual(1ll, rowId1);
 
                 std::vector<LSC_ColumnValue> row2 = {
-                    { .name = "test_column1", .value = "test;value1" },
-                    { .name = "test_column2", .value = "test;value2A" },
+                    { .name = "test_column1", .value = "Test;Value1" },
+                    { .name = "test_column2", .value = "Test;Value2A" },
                     { .name = "test_column_float",   .value = "1.5",.type = LSC_DATA_TYPE_FLOAT },
                     { .name = "test_column_integer", .value = "1",  .type = LSC_DATA_TYPE_INTEGER }
                 };
@@ -177,8 +177,8 @@ namespace LSC_UnitTest
                 Assert::AreEqual(2ll, rowId2);
 
                 std::vector<LSC_ColumnValue> row3 = {
-                    { .name = "test_column1", .value = "test;value1" },
-                    { .name = "test_column2", .value = "_test%;%_value_%_2A_" },
+                    { .name = "test_column1", .value = "Test;Value1" },
+                    { .name = "test_column2", .value = "_Test%;%_Value_%_2A_" },
                     { .name = "test_column_float",   .value = "151.1",.type = LSC_DATA_TYPE_FLOAT },
                     { .name = "test_column_integer", .value = "151",  .type = LSC_DATA_TYPE_INTEGER }
                 };
@@ -189,7 +189,7 @@ namespace LSC_UnitTest
 
                 std::vector<LSC_ColumnValue> row4 = {
                     { .name = "test_column1", .type = LSC_DATA_TYPE_NULL },
-                    { .name = "test_column2", .value = "test;value2C" },
+                    { .name = "test_column2", .value = "Test;Value2C" },
                     { .name = "test_column_float",   .type = LSC_DATA_TYPE_NULL },
                     { .name = "test_column_integer", .type = LSC_DATA_TYPE_NULL }
                 };
@@ -304,15 +304,15 @@ namespace LSC_UnitTest
 
                 std::vector<LSC_ColumnValue> columns;
 
-                columns.push_back({ .name = "test_column1", .value = "new;test;value1" });
-                columns.push_back({ .name = "test_column2", .value = "new;test;value2" });
+                columns.push_back({ .name = "test_column1", .value = "new;Test;Value1" });
+                columns.push_back({ .name = "test_column2", .value = "new;Test;Value2" });
 
                 LSC_TableUpdateRow(TestTable, columns, 1);
 
                 columns.clear();
 
-                columns.push_back({ .name = "test_column1", .value = "new;test;value1" });
-                columns.push_back({ .name = "test_column2", .value = "new;test;value2A" });
+                columns.push_back({ .name = "test_column1", .value = "new;Test;Value1" });
+                columns.push_back({ .name = "test_column2", .value = "new;Test;Value2A" });
 
                 LSC_TableUpdateRow(TestTable, columns, 2);
 
@@ -322,8 +322,8 @@ namespace LSC_UnitTest
                 Assert::AreEqual(5, (int)row1.size());
                 Assert::AreEqual(5, (int)row2.size());
 
-                Assert::AreEqual("new;test;value1",  row1["test_column1"].c_str());
-                Assert::AreEqual("new;test;value2A", row2["test_column2"].c_str());
+                Assert::AreEqual("new;Test;Value1",  row1["test_column1"].c_str());
+                Assert::AreEqual("new;Test;Value2A", row2["test_column2"].c_str());
             }
             catch (const std::exception& e)
             {
@@ -357,7 +357,7 @@ namespace LSC_UnitTest
 
                 auto rowsDeleted = LSC_TableDeleteRows(
                     TestTable,
-                    { .columns = {{ .name = "test_column1", .value = "test;value1" }} }
+                    { .columns = {{ .name = "test_column1", .value = "Test;Value1" }} }
                 );
 
                 Assert::AreEqual(3, rowsDeleted);
@@ -397,8 +397,8 @@ namespace LSC_UnitTest
                 Assert::AreEqual(5, (int)row.size());
 
                 Assert::AreEqual("1",           row["id"].c_str());
-                Assert::AreEqual("test;value1", row["test_column1"].c_str());
-                Assert::AreEqual("test;value2", row["test_column2"].c_str());
+                Assert::AreEqual("Test;Value1", row["test_column1"].c_str());
+                Assert::AreEqual("Test;Value2", row["test_column2"].c_str());
                 Assert::AreEqual("15",          row["test_column_integer"].c_str());
                 Assert::AreEqual("15.1",        row["test_column_float"].c_str());
             }
@@ -418,8 +418,8 @@ namespace LSC_UnitTest
 
                 Assert::AreEqual(TotalRowCount, (int)rows.size());
 
-                Assert::AreEqual("test;value1",  rows[0]["test_column1"].c_str());
-                Assert::AreEqual("test;value2A", rows[1]["test_column2"].c_str());
+                Assert::AreEqual("Test;Value1",  rows[0]["test_column1"].c_str());
+                Assert::AreEqual("Test;Value2A", rows[1]["test_column2"].c_str());
                 Assert::AreEqual("151",          rows[2]["test_column_integer"].c_str());
                 Assert::AreEqual("",             rows[3]["test_column_float"].c_str());
 
@@ -498,17 +498,21 @@ namespace LSC_UnitTest
                 LSC_Query query = {
                     .table = TestTable,
                     .whereCondition  = {
-                        .columns = {{ .name = "test_column1", .value = "test;value1" }}
+                        .columns = {{ .name = "test_column1", .value = "Test;Value1" }}
                     },
                     .searchCondition = {
                         .search  = "value2",
                         .columns = { "test_column2" }
-                    }
+                    },
+                    .orderByColumns = {{ .name = "test_column2", .isDescending = true }}
                 };
 
                 auto rows = LSC_TableGetRows(query);
 
                 Assert::AreEqual(2, (int)rows.size());
+
+                Assert::AreEqual("Test;Value2A", rows[0]["test_column2"].c_str());
+                Assert::AreEqual("Test;Value2",  rows[1]["test_column2"].c_str());
             }
             catch (const std::exception& e)
             {
@@ -526,7 +530,7 @@ namespace LSC_UnitTest
                     .table = TestTable,
                     .selectColumns = { "test_column2" },
                     .whereCondition = {
-                        .columns = {{ .name = "test_column2", .value = "value", .comparison = LSC_COMPARISON_CONTAINS }}
+                        .columns = {{ .name = "test_column2", .value = "Value", .comparison = LSC_COMPARISON_CONTAINS }}
                     },
                     .orderByColumns = {{ .name = "test_column2" }}
                 };
@@ -535,10 +539,10 @@ namespace LSC_UnitTest
 
                 Assert::AreEqual(TotalRowCount, (int)rows.size());
 
-                Assert::AreEqual("_test%;%_value_%_2A_", rows[0]["test_column2"].c_str());
-                Assert::AreEqual("test;value2",          rows[1]["test_column2"].c_str());
-                Assert::AreEqual("test;value2A",         rows[2]["test_column2"].c_str());
-                Assert::AreEqual("test;value2C",         rows[3]["test_column2"].c_str());
+                Assert::AreEqual("_Test%;%_Value_%_2A_", rows[0]["test_column2"].c_str());
+                Assert::AreEqual("Test;Value2",          rows[1]["test_column2"].c_str());
+                Assert::AreEqual("Test;Value2A",         rows[2]["test_column2"].c_str());
+                Assert::AreEqual("Test;Value2C",         rows[3]["test_column2"].c_str());
             }
             catch (const std::exception& e)
             {
@@ -556,7 +560,7 @@ namespace LSC_UnitTest
                     .table          = TestTable,
                     .selectColumns  = { "test_column2" },
                     .whereCondition = {
-                        .columns = {{ .name = "test_column2", .value = ";%_value_%_", .comparison = LSC_COMPARISON_CONTAINS }}
+                        .columns = {{ .name = "test_column2", .value = ";%_Value_%_", .comparison = LSC_COMPARISON_CONTAINS }}
                     },
                     .orderByColumns = {{ .name = "test_column2" }}
                 };
@@ -565,7 +569,7 @@ namespace LSC_UnitTest
 
                 Assert::AreEqual(1, (int)rows.size());
 
-                Assert::AreEqual("_test%;%_value_%_2A_", rows[0]["test_column2"].c_str());
+                Assert::AreEqual("_Test%;%_Value_%_2A_", rows[0]["test_column2"].c_str());
             }
             catch (const std::exception& e)
             {
@@ -583,7 +587,7 @@ namespace LSC_UnitTest
                     .table          = TestTable,
                     .isDistinct     = true,
                     .selectColumns  = { "test_column2" },
-                    .whereCondition = { .columns = {{ .name = "test_column2", .value = "test;value2A" }} },
+                    .whereCondition = { .columns = {{ .name = "test_column2", .value = "Test;Value2A" }} },
                     .orderByColumns = {{ .name = "test_column2", .isDescending = true }},
                     .limit          = 1,
                     .offset         = 0
@@ -593,7 +597,7 @@ namespace LSC_UnitTest
 
                 Assert::AreEqual(1, (int)rows.size());
 
-                Assert::AreEqual("test;value2A", rows[0]["test_column2"].c_str());
+                Assert::AreEqual("Test;Value2A", rows[0]["test_column2"].c_str());
             }
             catch (const std::exception& e)
             {
@@ -612,7 +616,7 @@ namespace LSC_UnitTest
                     .whereCondition = {
                         .columns = {
                             { .name = "test_column1", .comparison = LSC_COMPARISON_IS_NULL },
-                            { .name = "test_column2", .value = "test;value2C" },
+                            { .name = "test_column2", .value = "Test;Value2C" },
                             { .name = "test_column_float",   .comparison = LSC_COMPARISON_IS_NULL },
                             { .name = "test_column_integer", .comparison = LSC_COMPARISON_IS_NULL }
                         }
@@ -639,7 +643,7 @@ namespace LSC_UnitTest
                     .table = TestTable,
                     .whereCondition = {
                         .columns = {
-                            { .name = "test_column1", .value = "test;value1" },
+                            { .name = "test_column1", .value = "Test;Value1" },
                             { .name = "test_column2", .comparison = LSC_COMPARISON_IS_NOT_NULL },
                             { .name = "test_column_float",   .comparison = LSC_COMPARISON_IS_NOT_NULL },
                             { .name = "test_column_integer", .comparison = LSC_COMPARISON_IS_NOT_NULL }
@@ -670,7 +674,7 @@ namespace LSC_UnitTest
                 LSC_Query query = {
                     .table          = TestTable,
                     .selectColumns  = { "test_column2" },
-                    .whereCondition = { .columns = {{ .name = "test_column2", .value = "test;value2A" }} }
+                    .whereCondition = { .columns = {{ .name = "test_column2", .value = "Test;Value2A" }} }
                 };
 
                 auto queryCount = LSC_TableGetRowCount(query);
@@ -689,7 +693,7 @@ namespace LSC_UnitTest
             {
                 InsertRow();
 
-                auto exists1 = LSC_TableRowExists(TestTable, { .name = "test_column1", .value = "test;value1" });
+                auto exists1 = LSC_TableRowExists(TestTable, { .name = "test_column1", .value = "Test;Value1" });
                 auto exists2 = LSC_TableRowExists(TestTable, { .name = "test_column1", .value = "test;value3" });
 
                 Assert::IsTrue(exists1);
