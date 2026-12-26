@@ -59,9 +59,8 @@ struct LSC_ColumnDefinition
 
     LSC_DataType type = LSC_DATA_TYPE_TEXT;
 
-    bool isUnique     = false;
-    bool isNotNull    = false;
-    bool isSearchable = false;
+    bool isUnique  = false;
+    bool isNotNull = false;
 };
 
 struct LSC_ColumnOrderBy
@@ -81,6 +80,13 @@ struct LSC_ColumnValue
     LSC_DataType type = LSC_DATA_TYPE_TEXT;
 };
 
+struct LSC_SearchCondition
+{
+    std::string search = ""; // Required
+
+    std::vector<std::string> columns;
+};
+
 struct LSC_WhereCondition
 {
     std::vector<LSC_ColumnValue> columns;
@@ -98,7 +104,7 @@ struct LSC_Query
 
     LSC_WhereCondition whereCondition;
 
-    std::string search = "";
+    LSC_SearchCondition searchCondition;
 
     std::vector<LSC_ColumnOrderBy> orderByColumns;
 

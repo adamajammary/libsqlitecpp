@@ -37,7 +37,7 @@ private:
 	static std::string  getComparisonContains(const std::string& value);
 	static std::string  getOperation(LSC_Operation operation);
 	static LSC_TableRow getRow(sqlite3_stmt* statement);
-	static std::string  getSearchValue(const std::string& searchQuery);
+	static std::string  getSearchValue(const LSC_SearchCondition& searchCondition);
 	static std::string  getTextValue(const LSC_ColumnValue& column);
 	static bool         isNullComparison(LSC_Comparison comparison);
 };

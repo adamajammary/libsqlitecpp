@@ -45,8 +45,6 @@ void LSC_TableCreate(const std::string& table, const std::vector<LSC_ColumnDefin
     if (!LSC_SQL::IsValid(table))
         throw std::runtime_error(std::format("Invalid table name '{}'.", table));
 
-    bool isSearchable = false;
-
     auto query = std::format("CREATE TABLE IF NOT EXISTS {} (id INTEGER PRIMARY KEY", table);
 
     for (const auto& column : columns)
@@ -66,18 +64,12 @@ void LSC_TableCreate(const std::string& table, const std::vector<LSC_ColumnDefin
         auto notNull = (column.isNotNull ? " NOT NULL" : "");
 
         query.append(std::format(", {} {}{}{}", column.name, type, unique, notNull));
-
-        if (column.isSearchable)
-            isSearchable = true;
     }
     
     query.append(");");
 
     if (LSC_SQL::Execute(query) != SQLITE_OK)
         throw std::runtime_error(std::format("Failed to create table '{}'.", table));
-
-    if (!isSearchable)
-        return;
 
     auto queryFTS = LSC_SQL::GetQueryFTS(table, columns);
 

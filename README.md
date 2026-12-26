@@ -148,7 +148,7 @@ See [LSC_TableCreate](#lsc_tablecreate), [LSC_TableInsertRow](#lsc_tableinsertro
 ```cpp
 std::vector<LSC_ColumnDefinition> columns = {
   { .name = "my_column1" },
-  { .name = "my_column2", .isNotNull = true, .isSearchable = true, .isUnique = true }
+  { .name = "my_column2", .isNotNull = true, .isUnique = true }
 };
 
 LSC_TableCreate("my_table", columns);
@@ -215,9 +215,8 @@ struct LSC_ColumnDefinition
 
   LSC_DataType type = LSC_DATA_TYPE_TEXT;
 
-  bool isUnique     = false;
-  bool isNotNull    = false;
-  bool isSearchable = false;
+  bool isUnique  = false;
+  bool isNotNull = false;
 };
 ```
 
@@ -259,12 +258,23 @@ struct LSC_Query
 
   LSC_WhereCondition whereCondition;
 
-  std::string search = "";
+  LSC_SearchCondition searchCondition;
 
   std::vector<LSC_ColumnOrderBy> orderByColumns;
 
   int limit  = 100000;
   int offset = 0;
+};
+```
+
+### LSC_SearchCondition
+
+```cpp
+struct LSC_SearchCondition
+{
+  std::string search = ""; // Required
+
+  std::vector<std::string> columns;
 };
 ```
 
@@ -363,7 +373,7 @@ Throws **runtime_error**
 std::vector<LSC_ColumnDefinition> columns;
 
 columns.push_back({ .name = "my_column1" });
-columns.push_back({ .name = "my_column2", .isNotNull = true, .isSearchable = true, .isUnique = true });
+columns.push_back({ .name = "my_column2", .isNotNull = true, .isUnique = true });
 
 LSC_TableCreate("my_table", columns);
 ```

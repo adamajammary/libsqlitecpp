@@ -105,7 +105,7 @@ namespace LSC_UnitTest
                 std::vector<LSC_ColumnDefinition> columns;
 
                 columns.push_back({ .name = "test_column1" });
-                columns.push_back({ .name = "test_column2", .isUnique = true, .isNotNull = true, .isSearchable = true });
+                columns.push_back({ .name = "test_column2", .isUnique = true, .isNotNull = true });
                 columns.push_back({ .name = "test_column_float",   .type = LSC_DATA_TYPE_FLOAT });
                 columns.push_back({ .name = "test_column_integer", .type = LSC_DATA_TYPE_INTEGER });
 
@@ -271,7 +271,6 @@ namespace LSC_UnitTest
             try
             {
                 InsertRow();
-
                 InsertRow();
 
                 std::vector<LSC_ColumnValue> columns = {{ .name = "test_column1", .type = LSC_DATA_TYPE_NULL }};
@@ -448,27 +447,68 @@ namespace LSC_UnitTest
             }
         }
 
-        TEST_METHOD(GetRowsWhere)
+        TEST_METHOD(GetRowsSearch)
         {
             try
             {
                 InsertRow();
 
                 LSC_Query query = {
-                    .table          = TestTable,
-                    .isDistinct     = true,
-                    .selectColumns  = { "test_column2" },
-                    .whereCondition = { .columns = {{ .name = "test_column2", .value = "test;value2A" }} },
-                    .orderByColumns = {{ .name = "test_column2", .isDescending = true }},
-                    .limit          = 1,
-                    .offset         = 0
+                    .table = TestTable,
+                    .searchCondition = {
+                        .search  = "value2",
+                        .columns = { "test_column2" }
+                    }
+                };
+
+                // Should match only column2
+
+                auto rowsMatch = LSC_TableGetRows(query);
+
+                Assert::AreEqual(3, (int)rowsMatch.size());
+
+                query.searchCondition.columns = { "test_column1" };
+
+                // Should not match column1
+
+                auto rowsNoMatch = LSC_TableGetRows(query);
+
+                Assert::IsTrue(rowsNoMatch.empty());
+
+                // Should match all columns in table
+
+                query.searchCondition.columns = {};
+
+                auto rowsMatchAllColumns = LSC_TableGetRows(query);
+
+                Assert::AreEqual(3, (int)rowsMatch.size());
+            }
+            catch (const std::exception& e)
+            {
+                Assert::Fail(ToString(e.what()).c_str());
+            }
+        }
+
+        TEST_METHOD(GetRowsSearchAndWhere)
+        {
+            try
+            {
+                InsertRow();
+
+                LSC_Query query = {
+                    .table = TestTable,
+                    .whereCondition  = {
+                        .columns = {{ .name = "test_column1", .value = "test;value1" }}
+                    },
+                    .searchCondition = {
+                        .search  = "value2",
+                        .columns = { "test_column2" }
+                    }
                 };
 
                 auto rows = LSC_TableGetRows(query);
 
-                Assert::AreEqual(1, (int)rows.size());
-
-                Assert::AreEqual("test;value2A", rows[0]["test_column2"].c_str());
+                Assert::AreEqual(2, (int)rows.size());
             }
             catch (const std::exception& e)
             {
@@ -533,6 +573,34 @@ namespace LSC_UnitTest
             }
         }
 
+        TEST_METHOD(GetRowsWhereEquals)
+        {
+            try
+            {
+                InsertRow();
+
+                LSC_Query query = {
+                    .table          = TestTable,
+                    .isDistinct     = true,
+                    .selectColumns  = { "test_column2" },
+                    .whereCondition = { .columns = {{ .name = "test_column2", .value = "test;value2A" }} },
+                    .orderByColumns = {{ .name = "test_column2", .isDescending = true }},
+                    .limit          = 1,
+                    .offset         = 0
+                };
+
+                auto rows = LSC_TableGetRows(query);
+
+                Assert::AreEqual(1, (int)rows.size());
+
+                Assert::AreEqual("test;value2A", rows[0]["test_column2"].c_str());
+            }
+            catch (const std::exception& e)
+            {
+                Assert::Fail(ToString(e.what()).c_str());
+            }
+        }
+
         TEST_METHOD(GetRowsWhereNull)
         {
             try
@@ -582,35 +650,6 @@ namespace LSC_UnitTest
                 auto rows = LSC_TableGetRows(query);
 
                 Assert::AreEqual(3, (int)rows.size());
-            }
-            catch (const std::exception& e)
-            {
-                Assert::Fail(ToString(e.what()).c_str());
-            }
-        }
-
-        TEST_METHOD(GetRowsSearch)
-        {
-            try
-            {
-                InsertRow();
-
-                LSC_Query query = {
-                    .table          = TestTable,
-                    .isDistinct     = true,
-                    .selectColumns  = { "test_column2" },
-                    .whereCondition = { .columns = {{ .name = "test_column2", .value = "test;value2A" }} },
-                    .search         = "value2",
-                    .orderByColumns = {{ .name = "test_column2", .isDescending = true }},
-                    .limit          = 1,
-                    .offset         = 0
-                };
-
-                auto rows = LSC_TableGetRows(query);
-
-                Assert::AreEqual(1, (int)rows.size());
-
-                Assert::AreEqual("test;value2A", rows[0]["test_column2"].c_str());
             }
             catch (const std::exception& e)
             {

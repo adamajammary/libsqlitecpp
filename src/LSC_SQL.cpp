@@ -21,7 +21,7 @@ void LSC_SQL::Bind(const LSC_ColumnValue& column, int position, sqlite3_stmt* st
 void LSC_SQL::Bind(const LSC_Query& query, sqlite3_stmt* statement)
 {
 	int  position    = 1;
-	auto searchValue = LSC_SQL::getSearchValue(query.search);
+	auto searchValue = LSC_SQL::getSearchValue(query.searchCondition);
 
 	if (!searchValue.empty())
 		sqlite3_bind_text(statement, position++, searchValue.c_str(), -1, SQLITE_TRANSIENT);
@@ -351,15 +351,40 @@ LSC_TableRows LSC_SQL::GetRows(sqlite3_stmt* statement)
 	return rows;
 }
 
-std::string LSC_SQL::getSearchValue(const std::string& searchQuery)
+std::string LSC_SQL::getSearchValue(const LSC_SearchCondition& searchCondition)
 {
-	return (!searchQuery.empty() ? std::regex_replace(searchQuery, std::regex("(\\S+)"), "$&*") : "");
+	auto tokens = std::regex_replace(searchCondition.search, std::regex("(\\S+)"), "$&*");
+
+	if (searchCondition.columns.empty())
+		return tokens;
+
+	std::string result = "{";
+
+	for (size_t i = 0; i < searchCondition.columns.size(); i++)
+	{
+		const auto& column = searchCondition.columns[i];
+
+		if (!LSC_SQL::IsValid(column))
+			throw std::runtime_error(std::format("Invalid SEARCH column name '{}'.", column));
+
+		result.append(column);
+
+		if (i < (searchCondition.columns.size() - 1))
+			result.append(" ");
+	}
+
+	result.append("} : ");
+	result.append(tokens);
+
+	return result;
 }
 
 std::string LSC_SQL::GetSelect(const LSC_Query& query, bool noLimit)
 {
     if (!LSC_SQL::IsValid(query.table))
         throw std::runtime_error(std::format("Invalid table name '{}'.", query.table));
+
+	bool hasSearch = !query.searchCondition.search.empty();
 
     std::string columns = "";
 
@@ -368,7 +393,7 @@ std::string LSC_SQL::GetSelect(const LSC_Query& query, bool noLimit)
         if (!LSC_SQL::IsValid(query.selectColumns[i]))
             throw std::runtime_error(std::format("Invalid SELECT column name '{}'.", query.selectColumns[i]));
 
-        if (!query.search.empty() && (query.selectColumns[i] == "id"))
+        if (hasSearch && (query.selectColumns[i] == "id"))
 			columns.append("rowid");
         else
 			columns.append(query.selectColumns[i]);
@@ -378,16 +403,16 @@ std::string LSC_SQL::GetSelect(const LSC_Query& query, bool noLimit)
     }
 
 	if (columns.empty())
-		columns = (!query.search.empty() ? "rowid, *" : "*");
+		columns = (hasSearch ? "rowid, *" : "*");
 
 	bool hasWhere       = !query.whereCondition.columns.empty();
 	auto whereCondition = LSC_SQL::GetWhereCondition(query.whereCondition);
 
 	std::string whereClause = "";
 
-	if (!query.search.empty() && hasWhere)
+	if (hasSearch && hasWhere)
 		whereClause = std::format(" WHERE {}_fts MATCH ? AND {}", query.table, whereCondition);
-    else if (!query.search.empty())
+    else if (hasSearch)
 		whereClause = std::format(" WHERE {}_fts MATCH ?", query.table);
     else if (hasWhere)
 		whereClause = std::format(" WHERE {}", whereCondition);
@@ -413,7 +438,7 @@ std::string LSC_SQL::GetSelect(const LSC_Query& query, bool noLimit)
 	}
 
 	auto distinct = (query.isDistinct ? "DISTINCT " : "");
-    auto table    = (!query.search.empty() ? std::format("{}_fts", query.table) : query.table);
+    auto table    = (hasSearch ? std::format("{}_fts", query.table) : query.table);
 
 	std::string select;
 
