@@ -1,6 +1,5 @@
 #if defined _windows && defined _DEBUG
 
-#include <windows.h>
 #include <CppUnitTest.h>
 #include <libsqlitecpp.h>
 
@@ -15,14 +14,7 @@ namespace LSC_UnitTest
     {
         try
         {
-            HMODULE      hModule;
-            static TCHAR moduleName;
-            TCHAR        pathA[MAX_PATH + 1];
-
-            GetModuleHandleExA(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, &moduleName, &hModule);
-            GetModuleFileNameA(hModule, pathA, (MAX_PATH + 1));
-
-            LSC_OpenDatabase(std::string(pathA).append(".test.db"));
+            LSC_OpenDatabase("test.db");
         }
         catch (const std::exception& e)
         {

@@ -178,7 +178,7 @@ DLLEXPORT void DLL LSC_TableDeleteRow(const std::string& table, int64_t rowId);
 DLLEXPORT int DLL LSC_TableDeleteRows(const std::string& table, const LSC_WhereCondition& whereCondition);
 
 /**
- * Deletes all the rows in the table.
+ * @brief Deletes all the rows in the table.
  * @throws runtime_error
  */
 DLLEXPORT void DLL LSC_TableDeleteRows(const std::string& table);
